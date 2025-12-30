@@ -76,7 +76,7 @@ public class BoxShadowPeer implements SerialPropertyPeer {
         final Extent vShadow = ExtentPeer.fromString(boxElement.getAttribute("v"));
         final Extent blurDistance = ExtentPeer.fromString(boxElement.getAttribute("b"));
         final Extent spreadSize = ExtentPeer.fromString(boxElement.getAttribute("s"));
-        final Color color = ColorPeer.fromString(boxElement.getAttribute("v"));
+        final Color color = ColorPeer.fromString(boxElement.getAttribute("c"));
         final BoxStyle style = BoxStyle.valueOf(boxElement.getAttribute("i"));
         return new BoxShadow(hShadow, vShadow, blurDistance, spreadSize, color, style);
     }

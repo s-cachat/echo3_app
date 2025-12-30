@@ -64,17 +64,18 @@ public class TransitionPeer
             return null;
         }
         Transition t = new Transition();
-        String[] items = value.splitWithDelimiters("[ \n,]+",-1);
+        StringTokenizer tokenizer = new StringTokenizer(value, " \n,", true);
         int step = 0;
         SingleTransition st = null;
-        for (String s : items) {
+        while (tokenizer.hasMoreTokens()) {
+            String s = tokenizer.nextToken();
             if (s.trim().equals(",")) {
                 t.getTransitions().add(st);
                 st = null;
                 step = 0;
-            }else if (s.equals(" ")||s.equals("\n")){
+            } else if (s.equals(" ") || s.equals("\n")) {
                 //nop
-            }else {
+            } else {
                 Integer time = testTime(s);
                 TransitionFunction function = null;
                 TransitionBehavior behavior = null;
