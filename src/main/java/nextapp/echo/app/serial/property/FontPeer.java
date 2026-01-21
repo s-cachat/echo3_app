@@ -26,7 +26,6 @@
  * the provisions above, a recipient may use your version of this file under
  * the terms of any one of the MPL, the GPL or the LGPL.
  */
-
 package nextapp.echo.app.serial.property;
 
 import org.w3c.dom.Element;
@@ -42,27 +41,28 @@ import nextapp.echo.app.util.DomUtil;
 /**
  * <code>SerialPropertyPeer</code> for <code>Font</code> properties.
  */
-public class FontPeer 
-implements SerialPropertyPeer {
-    
+public class FontPeer
+        implements SerialPropertyPeer {
+
     /**
-     * Determines if the given attribute value corresponds to true, with either "1" or "true" indicating true.
-     * 
+     * Determines if the given attribute value corresponds to true, with either
+     * "1" or "true" indicating true.
+     *
      * @param value the value to test
      * @return true if the value is true
      */
     private static final boolean isTrue(String value) {
         return "true".equals(value) || "1".equals(value);
     }
-    
+
     /**
      * @see nextapp.echo.app.serial.SerialPropertyPeer#toProperty(Context,
-     *      Class, org.w3c.dom.Element)
+     * Class, org.w3c.dom.Element)
      */
-    public Object toProperty(Context context, Class objectClass, Element propertyElement) 
-    throws SerialException {
+    public Object toProperty(Context context, Class objectClass, Element propertyElement)
+            throws SerialException {
         Element fElement = DomUtil.getChildElementByTagName(propertyElement, "f");
-        
+
         int style = Font.PLAIN;
         style |= isTrue(fElement.getAttribute("bo")) ? Font.BOLD : 0;
         style |= isTrue(fElement.getAttribute("it")) ? Font.ITALIC : 0;
@@ -74,7 +74,7 @@ implements SerialPropertyPeer {
         if (fElement.hasAttribute("sz")) {
             size = ExtentPeer.fromString(fElement.getAttribute("sz"));
         }
-        
+
         Element[] tfElements = DomUtil.getChildElementsByTagName(fElement, "tf");
         Font.Typeface typeface = null;
         for (int i = tfElements.length - 1; i >= 0; --i) {
@@ -90,35 +90,57 @@ implements SerialPropertyPeer {
                 typeface = new Font.Typeface(name, typeface);
             }
         }
-        
+
         return new Font(typeface, style, size);
     }
 
     /**
-     * @see nextapp.echo.app.serial.SerialPropertyPeer#toXml(nextapp.echo.app.util.Context,
-     *      java.lang.Class, org.w3c.dom.Element, java.lang.Object)
+     * @see
+     * nextapp.echo.app.serial.SerialPropertyPeer#toXml(nextapp.echo.app.util.Context,
+     * java.lang.Class, org.w3c.dom.Element, java.lang.Object)
      */
-    public void toXml(Context context, Class objectClass, Element propertyElement, Object propertyValue) 
-    throws SerialException {
+    @Override
+    public void toXml(Context context, Class objectClass, Element propertyElement, Object propertyValue)
+            throws SerialException {
         SerialContext serialContext = (SerialContext) context.get(SerialContext.class);
-        propertyElement.setAttribute("t", 
+        propertyElement.setAttribute("t",
                 (serialContext.getFlags() & SerialContext.FLAG_RENDER_SHORT_NAMES) == 0 ? "Font" : "F");
         Font font = (Font) propertyValue;
         Element element = serialContext.getDocument().createElement("f");
-        
+
         Font.Typeface typeface = font.getTypeface();
         while (typeface != null) {
-            Element tfElement = serialContext.getDocument().createElement("tf");
-            tfElement.appendChild(serialContext.getDocument().createTextNode(typeface.getName()));
-            element.appendChild(tfElement);
+
+            if (typeface instanceof Font.RemoteTypeFace rtf) {
+                Element tfrElement = serialContext.getDocument().createElement("tf");
+                tfrElement.setAttribute("remote", "true");
+                element.appendChild(tfrElement);
+                Element tfElement = serialContext.getDocument().createElement("n");
+                tfElement.appendChild(serialContext.getDocument().createTextNode(typeface.getName()));
+                tfrElement.appendChild(tfElement);
+                for (String s : rtf.getCssLink()) {
+                    Element tfcElement = serialContext.getDocument().createElement("tfc");
+                    tfcElement.appendChild(serialContext.getDocument().createTextNode(s));
+                    tfrElement.appendChild(tfcElement);
+                }
+                for (String s : rtf.getPreconnectLink()) {
+                    Element tfpElement = serialContext.getDocument().createElement("tfp");
+                    tfpElement.appendChild(serialContext.getDocument().createTextNode(s));
+                    tfrElement.appendChild(tfpElement);
+                }
+            } else {
+                Element tfElement = serialContext.getDocument().createElement("tf");
+                tfElement.appendChild(serialContext.getDocument().createTextNode(typeface.getName()));
+                element.appendChild(tfElement);
+            }
             typeface = typeface.getAlternate();
         }
-        
+
         Extent size = font.getSize();
         if (size != null) {
             element.setAttribute("sz", ExtentPeer.toString(size));
         }
-        
+
         if (!font.isPlain()) {
             if (font.isBold()) {
                 element.setAttribute("bo", "1");

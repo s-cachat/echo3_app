@@ -26,40 +26,43 @@
  * the provisions above, a recipient may use your version of this file under
  * the terms of any one of the MPL, the GPL or the LGPL.
  */
-
 package nextapp.echo.app;
+
 import java.io.Serializable;
 
 /**
- * An immutable representation of a text font, including typeface, size, and 
+ * An immutable representation of a text font, including typeface, size, and
  * style.
  */
-public class Font 
-implements Serializable {
-    
-    /** Serial Version UID. */
+public class Font
+        implements Serializable {
+
+    /**
+     * Serial Version UID.
+     */
     private static final long serialVersionUID = 20070101L;
 
     /**
-     * An immutable representation of a type face.
-     * A type face may specify an alternate <code>TypeFace</code> object
-     * in the event that the primary one is not available on a given
-     * client.  In this way, a chain of alternates may be created for
-     * a very specific face, e.g.:
+     * An immutable representation of a type face. A type face may specify an
+     * alternate <code>TypeFace</code> object in the event that the primary one
+     * is not available on a given client. In this way, a chain of alternates
+     * may be created for a very specific face, e.g.:
      * &quot;Verdana-&gt;Arial-&gt;Helvetica-&gt;Sans-Serif&quot;
      */
-    public static class Typeface 
-    implements Serializable {
-    
-        /** Serial Version UID. */
+    public static class Typeface
+            implements Serializable {
+
+        /**
+         * Serial Version UID.
+         */
         private static final long serialVersionUID = 20070101L;
-    
+
         private String name;
         private Typeface alternate;
-        
+
         /**
          * Creates a new <code>Typeface</code>.
-         * 
+         *
          * @param name the type face name
          */
         public Typeface(String name) {
@@ -68,10 +71,10 @@ implements Serializable {
 
         /**
          * Creates a new <code>Typeface</code>.
-         * 
+         *
          * @param name the type face name
          * @param alternate the alternate type face which should be used, in
-         *        case the client does not support the specified type face
+         * case the client does not support the specified type face
          */
         public Typeface(String name, Typeface alternate) {
             super();
@@ -81,7 +84,7 @@ implements Serializable {
             this.name = name;
             this.alternate = alternate;
         }
-        
+
         /**
          * @see java.lang.Object#equals(java.lang.Object)
          */
@@ -101,37 +104,86 @@ implements Serializable {
             }
             return this.alternate.equals(that.alternate);
         }
-            
+
         /**
-         * Returns the alternate typeface.
-         * This method should be queried recursively until it returns null
-         * in order to determine all alternate typefaces.
-         * 
+         * Returns the alternate typeface. This method should be queried
+         * recursively until it returns null in order to determine all alternate
+         * typefaces.
+         *
          * @return the alternate <code>Typeface</code>
          */
         public Typeface getAlternate() {
             return alternate;
         }
-        
+
         /**
          * Returns the name of the typeface.
-         * 
+         *
          * @return the name of the typeface, e.g., 'Helvetica'
          */
         public String getName() {
             return name;
         }
-        
+
         /**
          * Renders a debug representation of the object.
-         * 
+         *
          * @see java.lang.Object#toString()
          */
         public String toString() {
             return alternate == null ? name : name + ", " + alternate;
         }
     }
-    
+
+    public static class RemoteTypeFace extends Typeface {
+
+        private final String[] cssLink;
+        private final String[] preconnectLink;
+
+        /**
+         *
+         * @param name le nom de la police
+         * @param preconnectLink les liens "preconnect" a mettre dans le head
+         * html
+         * @param cssLink les liens css à mettre dans le head html
+         */
+        public RemoteTypeFace(String name, String[] preconnectLink, String[] cssLink) {
+            super(name, SANS_SERIF);
+            this.preconnectLink = preconnectLink;
+            this.cssLink = cssLink;
+        }
+
+        /**
+         * Constructeur
+         *
+         * @param alternate la police alternative
+         * @param name le nom de la police
+         * @param preconnectLink les liens "preconnect" a mettre dans le head
+         * html
+         * @param cssLink les liens css à mettre dans le head html
+         */
+        public RemoteTypeFace(String name, Typeface alternate, String[] preconnectLink, String[] cssLink) {
+            super(name, alternate);
+            this.preconnectLink = preconnectLink;
+            this.cssLink = cssLink;
+        }
+
+        public String[] getCssLink() {
+            return cssLink;
+        }
+
+        public String[] getPreconnectLink() {
+            return preconnectLink;
+        }
+
+        @Override
+        public String getName() {
+            return super.getName();
+        }
+        
+
+    }
+
     public static final Typeface SANS_SERIF = new Typeface("Sans-Serif");
     public static final Typeface SERIF = new Typeface("Serif");
     public static final Typeface MONOSPACE = new Typeface("Monospace");
@@ -148,7 +200,7 @@ implements Serializable {
      * A style value indicating no text attributes.
      */
     public static final int PLAIN = 0x0;
-    
+
     /**
      * A style value indicating bold.
      */
@@ -163,38 +215,39 @@ implements Serializable {
      * A style value indicating underline.
      */
     public static final int UNDERLINE = 0x4;
-    
+
     /**
      * A style value indicating overline.
      */
     public static final int OVERLINE = 0x8;
-    
+
     /**
      * A style value indicating line-through.
      */
     public static final int LINE_THROUGH = 0x10;
-    
+
     private Typeface typeface;
     private Extent size;
     private int style;
-    
+
     /**
      * Creates a new <code>Font</code> with the specified <code>Typeface</code>,
      * size, and style.
-     * 
-     * @param typeface a <code>Typeface</code> describing the typeface of the font.
+     *
+     * @param typeface a <code>Typeface</code> describing the typeface of the
+     * font.
      * @param style the style of the font, one or more of the following values:
-     *        <ul>
-     *        <li>PLAIN</li>
-     *        <li>BOLD</li>
-     *        <li>ITALIC</li>
-     *        <li>OVERLINE</li>
-     *        <li>LINE_THROUGH</li>
-     *        <li>UNDERLINE</li>
-     *        </ul>
-     *        If it is necessary create a font with multiple style attributes,
-     *        they should be bitwise-ORed together, using an expression such as
-     *        <code>BOLD | UNDERLINE</code>.
+     * <ul>
+     * <li>PLAIN</li>
+     * <li>BOLD</li>
+     * <li>ITALIC</li>
+     * <li>OVERLINE</li>
+     * <li>LINE_THROUGH</li>
+     * <li>UNDERLINE</li>
+     * </ul>
+     * If it is necessary create a font with multiple style attributes, they
+     * should be bitwise-ORed together, using an expression such as
+     * <code>BOLD | UNDERLINE</code>.
      * @param size the size of the font as a <code>Extent</code>
      */
     public Font(Typeface typeface, int style, Extent size) {
@@ -203,7 +256,7 @@ implements Serializable {
         this.style = style;
         this.size = size;
     }
-    
+
     /**
      * @see java.lang.Object#equals(java.lang.Object)
      */
@@ -238,25 +291,25 @@ implements Serializable {
         }
         return true;
     }
-    
+
     /**
      * Returns the size of the font.
-     * 
+     *
      * @return the size of the font
      */
     public Extent getSize() {
         return size;
     }
-    
+
     /**
      * Returns the typeface of the font.
-     * 
+     *
      * @return the typeface of the font
      */
     public Typeface getTypeface() {
         return typeface;
     }
-    
+
     /**
      * Determines whether the font is bold.
      *
@@ -265,7 +318,7 @@ implements Serializable {
     public boolean isBold() {
         return (style & BOLD) != 0;
     }
-    
+
     /**
      * Determines whether the font is italicized.
      *
@@ -274,7 +327,7 @@ implements Serializable {
     public boolean isItalic() {
         return (style & ITALIC) != 0;
     }
-    
+
     /**
      * Determines whether the font has line-through enabled.
      *
@@ -283,7 +336,7 @@ implements Serializable {
     public boolean isLineThrough() {
         return (style & LINE_THROUGH) != 0;
     }
-    
+
     /**
      * Determines whether the font is plain (i.e., the font has no style
      * attributes set).
@@ -293,7 +346,7 @@ implements Serializable {
     public boolean isPlain() {
         return style == 0;
     }
-    
+
     /**
      * Determines whether the font has an overline.
      *
@@ -302,7 +355,7 @@ implements Serializable {
     public boolean isOverline() {
         return (style & OVERLINE) != 0;
     }
-    
+
     /**
      * Determines whether the font is underlined.
      *
@@ -311,10 +364,10 @@ implements Serializable {
     public boolean isUnderline() {
         return (style & UNDERLINE) != 0;
     }
-    
+
     /**
      * Renders a debug representation of the object.
-     * 
+     *
      * @see java.lang.Object#toString()
      */
     public String toString() {
