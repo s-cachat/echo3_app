@@ -34,13 +34,13 @@ package nextapp.echo.app;
  * @author scachat
  */
 public enum TextTransform {
-    CAPITALIZE("ease"),
-    UPPERCASE("ease-in"),
-    LOWERCASE("ease-out"),
-    NONE("ease-out"),
-    FULL_WIDTH("ease-out"),
-    FULL_SIZE_KANA("ease-out"),
-    MATH_AUTO("ease-out"),;
+    CAPITALIZE("capitalize"),
+    UPPERCASE("uppercase"),
+    LOWERCASE("lowercase"),
+    NONE("none"),
+    FULL_WIDTH("full-width"),
+    FULL_SIZE_KANA("full-size-kana"),
+    MATH_AUTO("math-auto"),;
     private String value;
 
     private TextTransform(String value) {
@@ -52,6 +52,9 @@ public enum TextTransform {
     }
 
     public static TextTransform fromValue(String value) {
+        if (value == null) {
+            return null;
+        }
         for (TextTransform t : values()) {
             if (t.value.equals(value)) {
                 return t;

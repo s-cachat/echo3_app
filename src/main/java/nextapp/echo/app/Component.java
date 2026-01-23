@@ -1710,7 +1710,7 @@ public abstract class Component
      * @param newValue the new text-transform
      */
     public void setTextTransform(TextTransform newValue) {
-        set(PROPERTY_TRANSITION, newValue == null ? null : newValue.getValue());
+        set(PROPERTY_TEXT_TRANSFORM, newValue == null ? null : newValue.getValue());
     }
 
     /**
