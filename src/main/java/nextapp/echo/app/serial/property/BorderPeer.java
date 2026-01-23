@@ -26,11 +26,11 @@
  * the provisions above, a recipient may use your version of this file under
  * the terms of any one of the MPL, the GPL or the LGPL.
  */
-
 package nextapp.echo.app.serial.property;
 
 import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
+import java.util.logging.Logger;
 
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -48,10 +48,11 @@ import nextapp.echo.app.util.DomUtil;
 /**
  * <code>SerialPropertyPeer</code> for <code>Border</code> properties.
  */
-public class BorderPeer 
-implements SerialPropertyPeer {
+public class BorderPeer
+        implements SerialPropertyPeer {
     
     private static final ConstantMap STYLE_CONSTANT_MAP = new ConstantMap();
+
     static {
         STYLE_CONSTANT_MAP.add(Border.STYLE_NONE, "none");
         STYLE_CONSTANT_MAP.add(Border.STYLE_SOLID, "solid");
@@ -63,26 +64,27 @@ implements SerialPropertyPeer {
         STYLE_CONSTANT_MAP.add(Border.STYLE_DASHED, "dashed");
         STYLE_CONSTANT_MAP.add(Border.STYLE_DOUBLE, "double");
     }
-
-    private static final String[] borderSideAttributeNames = new String[]{"t", "r", "b", "l"};
     
+    private static final String[] borderSideAttributeNames = new String[]{"t", "r", "b", "l"};
+
     /**
-     * Generates a <code>Border.Side</code> from a string representation.
-     * To create a non-multisided border from a string, simply pass the returned
+     * Generates a <code>Border.Side</code> from a string representation. To
+     * create a non-multisided border from a string, simply pass the returned
      * <code>Border.Side</code> to the constructor of a new <code>Border</code>.
-     * 
+     *
      * @param value the string representation
      * @return the generated <code>Border.Side</code>
-     * @throws SerialException if the string is not a valid representation of a <code>Border.Side</code>
+     * @throws SerialException if the string is not a valid representation of a
+     * <code>Border.Side</code>
      */
-    public static final Border.Side fromString(String value) 
-    throws SerialException {
+    public static final Border.Side fromString(String value)
+            throws SerialException {
         try {
             StringTokenizer st = new StringTokenizer(value, " ");
             String sizeString = st.nextToken();
             String styleString = st.nextToken();
             String colorString = st.nextToken();
-    
+            
             Extent size = ExtentPeer.fromString(sizeString);
             int style = STYLE_CONSTANT_MAP.get(styleString, Border.STYLE_SOLID);
             Color color = ColorPeer.fromString(colorString);
@@ -92,16 +94,18 @@ implements SerialPropertyPeer {
             throw new SerialException("Unable to parse border side value: " + value, ex);
         }
     }
-    
+
     /**
-     * Creates a <code>Node</code> representation of the border state suitable for appending to a property element.
-     * 
+     * Creates a <code>Node</code> representation of the border state suitable
+     * for appending to a property element.
+     *
      * @param context the relevant <code>Context</code>
      * @param border the border to render
-     * @return the created node, may be a <code>Text</code> or <code>Element</code> node
+     * @return the created node, may be a <code>Text</code> or
+     * <code>Element</code> node
      */
-    public static final Node toNode(Context context, Border border) 
-    throws SerialException {
+    public static final Node toNode(Context context, Border border)
+            throws SerialException {
         SerialContext serialContext = (SerialContext) context.get(SerialContext.class);
         if (border.isMultisided()) {
             Element borderElement = serialContext.getDocument().createElement("b");
@@ -118,44 +122,47 @@ implements SerialPropertyPeer {
             return serialContext.getDocument().createTextNode(toString(border));
         }
     }
-    
-    
+
     /**
      * Generates a string representation of a <code>Border</code>
-     * 
+     *
      * @param border the border
      * @return the string representation
      * @throws SerialException
      */
-    public static final String toString(Border border) 
-    throws SerialException {
+    public static final String toString(Border border)
+            throws SerialException {
         return toString(border.getSides()[0]);
     }
-    
+
     /**
      * Generates a string representation of a <code>Border.Side</code>
-     * 
+     *
      * @param side the border side
      * @return the string representation
      * @throws SerialException
      */
-    public static final String toString(Border.Side side) 
-    throws SerialException {
+    public static final String toString(Border.Side side)
+            throws SerialException {
         StringBuffer out = new StringBuffer();
         out.append(ExtentPeer.toString(side.getSize()));
         out.append(" ");
         out.append(STYLE_CONSTANT_MAP.get(side.getStyle()));
         out.append(" ");
-        out.append(ColorPeer.toString(side.getColor()));
+        if (side.getColor() == null) {
+            Logger.getLogger(BorderPeer.class.getSimpleName()).severe(() -> "null color for border [" + out + "], using transparent");
+        } else {
+            out.append(ColorPeer.toString(side.getColor()));
+        }
         return out.toString();
     }
-    
+
     /**
      * @see nextapp.echo.app.serial.SerialPropertyPeer#toProperty(Context,
-     *      Class, org.w3c.dom.Element)
+     * Class, org.w3c.dom.Element)
      */
-    public Object toProperty(Context context, Class objectClass, Element propertyElement) 
-    throws SerialException {
+    public Object toProperty(Context context, Class objectClass, Element propertyElement)
+            throws SerialException {
         String value = DomUtil.getElementText(propertyElement);
         if (value != null) {
             value = value.trim();
@@ -168,7 +175,7 @@ implements SerialPropertyPeer {
             return new Border(new Border.Side[]{side});
         } else {
             Element borderElement = DomUtil.getChildElementByTagName(propertyElement, "b");
-            
+
             // Determine number of side attributes.
             int sideCount = 0;
             while (sideCount < borderSideAttributeNames.length) {
@@ -185,15 +192,16 @@ implements SerialPropertyPeer {
             return new Border(sides);
         }
     }
-    
+
     /**
-     * @see nextapp.echo.app.serial.SerialPropertyPeer#toXml(nextapp.echo.app.util.Context,
-     *      java.lang.Class, org.w3c.dom.Element, java.lang.Object)
+     * @see
+     * nextapp.echo.app.serial.SerialPropertyPeer#toXml(nextapp.echo.app.util.Context,
+     * java.lang.Class, org.w3c.dom.Element, java.lang.Object)
      */
     public void toXml(Context context, Class objectClass, Element propertyElement, Object propertyValue)
-    throws SerialException {
+            throws SerialException {
         SerialContext serialContext = (SerialContext) context.get(SerialContext.class);
-        propertyElement.setAttribute("t", 
+        propertyElement.setAttribute("t",
                 (serialContext.getFlags() & SerialContext.FLAG_RENDER_SHORT_NAMES) == 0 ? "Border" : "BO");
         Border border = (Border) propertyValue;
         propertyElement.appendChild(toNode(context, border));
