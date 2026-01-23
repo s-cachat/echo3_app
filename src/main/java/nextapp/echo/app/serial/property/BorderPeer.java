@@ -150,7 +150,8 @@ public class BorderPeer
         out.append(STYLE_CONSTANT_MAP.get(side.getStyle()));
         out.append(" ");
         if (side.getColor() == null) {
-            Logger.getLogger(BorderPeer.class.getSimpleName()).severe(() -> "null color for border [" + out + "], using transparent");
+            Logger.getLogger(BorderPeer.class.getSimpleName()).severe(() -> "null color for border [" + out + "], using red");
+            out.append(ColorPeer.toString(Color.RED));
         } else {
             out.append(ColorPeer.toString(side.getColor()));
         }
