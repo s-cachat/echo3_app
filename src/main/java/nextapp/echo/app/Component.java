@@ -250,7 +250,7 @@ public abstract class Component
      * @param ch the character to verify
      * @return true if the character is a (7-bit ASCII) letter.
      */
-    private static final boolean isRenderIdStart(char ch) {
+    private static boolean isRenderIdStart(char ch) {
         return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z');
     }
 
@@ -262,7 +262,7 @@ public abstract class Component
      * @return true if the character is a (7-bit ASCII) letter, digit, or
      * underscore.
      */
-    private static final boolean isRenderIdPart(char ch) {
+    private static boolean isRenderIdPart(char ch) {
         return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_';
     }
 
@@ -1430,7 +1430,7 @@ public abstract class Component
      */
     public void removeAll() {
         if (children != null) {
-            while (children.size() > 0) {
+            while (!children.isEmpty()) {
                 Component c = (Component) children.get(children.size() - 1);
                 remove(c);
             }
@@ -1493,8 +1493,8 @@ public abstract class Component
      */
     public void setComponents(Component[] components) {
         removeAll();
-        for (int i = 0; i < components.length; i++) {
-            add(components[i]);
+        for (Component component : components) {
+            add(component);
         }
     }
 
@@ -1530,14 +1530,6 @@ public abstract class Component
         }
     }
 
-    /**
-     * @deprecated use focusNextId/focusPreviousId in (rare) scenario where
-     * focus of a specific component is to be avoided. This method will be
-     * removed soon.
-     */
-    @Deprecated
-    public void setFocusTraversalParticipant(boolean newValue) {
-    }
 
     /**
      * Sets the next focusable component. RenderIds are used for setting focus
@@ -1732,7 +1724,7 @@ public abstract class Component
         boolean oldValue = (flags & FLAG_VISIBLE) != 0;
         if (oldValue != newValue) {
             flags ^= FLAG_VISIBLE; // Toggle FLAG_VISIBLE bit.
-            firePropertyChange(VISIBLE_CHANGED_PROPERTY, Boolean.valueOf(oldValue), Boolean.valueOf(newValue));
+            firePropertyChange(VISIBLE_CHANGED_PROPERTY, oldValue, newValue);
             if (parent != null) {
                 parent.firePropertyChange(CHILD_VISIBLE_CHANGED_PROPERTY, newValue ? null : this, newValue ? this : null);
             }
