@@ -680,22 +680,33 @@ public class WindowPane extends Component
      */
     @Override
     public void processInput(String inputName, Object inputValue) {
-        if (INPUT_CLOSE.equals(inputName)) {
-            userClose();
-        } else if (INPUT_MAXIMIZE.equals(inputName)) {
-            userMaximize();
-        } else if (INPUT_MINIMIZE.equals(inputName)) {
-            userMinimize();
-        } else if (PROPERTY_POSITION_X.equals(inputName)) {
-            setPositionX((Extent) inputValue);
-        } else if (PROPERTY_POSITION_Y.equals(inputName)) {
-            setPositionY((Extent) inputValue);
-        } else if (PROPERTY_WIDTH.equals(inputName)) {
-            setWidth((Extent) inputValue);
-        } else if (PROPERTY_HEIGHT.equals(inputName)) {
-            setHeight((Extent) inputValue);
-        } else if (PROPERTY_Z_INDEX.equals(inputName)) {
-            set(PROPERTY_Z_INDEX, (Integer) inputValue);
+        if (null != inputName) switch (inputName) {
+            case INPUT_CLOSE:
+                userClose();
+                break;
+            case INPUT_MAXIMIZE:
+                userMaximize();
+                break;
+            case INPUT_MINIMIZE:
+                userMinimize();
+                break;
+            case PROPERTY_POSITION_X:
+                setPositionX((Extent) inputValue);
+                break;
+            case PROPERTY_POSITION_Y:
+                setPositionY((Extent) inputValue);
+                break;
+            case PROPERTY_WIDTH:
+                setWidth((Extent) inputValue);
+                break;
+            case PROPERTY_HEIGHT:
+                setHeight((Extent) inputValue);
+                break;
+            case PROPERTY_Z_INDEX:
+                set(PROPERTY_Z_INDEX, (Integer) inputValue);
+                break;
+            default:
+                break;
         }
     }
 
